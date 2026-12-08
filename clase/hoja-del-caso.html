@@ -5,7 +5,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:15px/1.4 var(--body);color:var(--ink);background:#e9edf2}
 .bar{position:sticky;top:0;background:#13202e;color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;font-size:14px;z-index:5}
-.bar a{color:#cfe0fb}.bar button{margin-left:auto;background:#1f5fbf;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px var(--body);cursor:pointer}
+.bar a{color:#cfe0fb}.bar button{background:#1f5fbf;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px var(--body);cursor:pointer}
 .page{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:14mm 15mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}
 h1{font:800 24px/1.1 var(--display)}h2{font:700 15px var(--display);margin:14px 0 6px;color:var(--accent);letter-spacing:.02em}
 .meta{color:var(--ink2);font-size:13px;margin-top:4px}
@@ -21,13 +21,15 @@ ol.t{margin-left:18px}ol.t li{margin-bottom:4px}
 .ph{border:2px solid var(--ink);border-radius:26px;height:178mm;position:relative;padding:12px}
 .ph span{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:#fff;padding:0 10px;font:700 14px var(--display);top:-11px}
 .line{margin-top:16px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.id{display:grid;grid-template-columns:1fr 1fr 34mm;gap:4mm 8mm;margin-bottom:10px;font-size:12px;color:var(--ink2)}.id span{border-bottom:1.5px solid var(--ink);height:9mm;display:block}.id span:first-child{grid-column:1/4}.id span:nth-child(2){grid-column:1/3}
 .sim{color:var(--ink2);font-size:12px;margin-top:10px}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;page-break-after:always;width:auto;min-height:auto;padding:0}@page{size:A4;margin:14mm 15mm}}
 </style></head><body>
-<div class="bar"><a href="./">‹ La clase</a><span>Hoja del caso · tamaño carta/A4, dos caras</span><button onclick="window.print()">Imprimir</button></div>
+<div class="bar"><a href="./">‹ La clase</a><span>Hoja del caso · tamaño carta/A4, dos caras</span><a href="Hoja-del-caso-Clase-15.pdf" style="margin-left:auto">Descargar PDF</a><button onclick="window.print()" style="margin-left:0">Imprimir</button></div>
 <div class="page">
 <h1>Banco Ejemplo · Transferencia por Bre-B</h1>
 <p class="meta">Clase 15 · Prototipado de flujos alternos y manejo de errores · Ejercicio individual de 8 minutos · Datos simulados</p>
+<div class="id" style="margin-top:10px"><span>Nombre completo:</span><span style="grid-column:1/3">Documento de identidad o código estudiantil:</span><span>Fecha:</span></div>
 <h2>1. Los datos de una semana</h2>
 <table><tr><th>Paso</th><th class="n">Personas</th><th class="n">Pérdida</th></tr>
 <tr><td>Inician la transferencia</td><td class="n">1.000</td><td class="n"></td></tr>
