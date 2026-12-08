@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 15 Flujos alternos y errores</title>
+<meta name="claude:search" content="Presentación de 12 slides para una clase de 30 minutos sobre prototipado de flujos alternos y manejo de errores en una transferencia por Bre-B. Se avanza con las flechas del teclado; incluye reloj de control de tiempo, temporizador de ejercicio y notas del orador. Fondo claro, tipografía grande y pantallas de teléfono ficticias de un banco de ejemplo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: proyector en salón claro. Fondo gris frío, tinta azul oscura, un solo acento azul; rojo y verde solo para estados. Una sola escena de 1280x720 escalada. */
+:root{
+  --ink:#13202e; --ink2:#46586b; --paper:#f3f5f8; --card:#ffffff; --line:#d3dbe5;
+  --accent:#1f5fbf; --accent-soft:#e2ebf9; --good:#1c7a4a; --good-soft:#e1f2e9; --bad:#b3261e; --bad-soft:#fbe7e5; --warn:#a15c00;
+  --display:'Schibsted Grotesk',system-ui,sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0e1620;overflow:hidden}
+body{font-family:var(--body);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--paper);overflow:hidden}
+.slide{position:absolute;inset:0;padding:44px 72px 70px;display:none;flex-direction:column;background:var(--paper)}
+.slide.on{display:flex}
+.kick{font:600 17px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+h1{font:800 46px/1.08 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 30px/1.15 var(--display);text-wrap:balance}
+p,li{font-size:25px;line-height:1.35}
+.sub{color:var(--ink2);font-size:24px;margin-top:12px}
+.hid{opacity:0;visibility:hidden}.gone{display:none!important}
+[data-step]{transition:opacity .25s}
+.foot{position:absolute;left:72px;right:72px;bottom:18px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink2);z-index:20}
+.foot .r{display:flex;gap:14px;align-items:center}
+#clk{font:500 14px var(--body);border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:4px 12px;cursor:pointer}
+#clk.ok{border-color:#9ccdb2;color:var(--good)}#clk.warn{border-color:#e0b66f;color:var(--warn)}#clk.late{border-color:#e4a09b;color:var(--bad);background:var(--bad-soft)}
+.nav{position:absolute;bottom:12px;z-index:30;border:0;background:transparent;color:#8a99a9;font-size:22px;width:44px;height:36px;cursor:pointer}
+#prev{left:20px}#next{right:20px}
+.bar{position:absolute;left:0;top:0;height:5px;background:var(--accent);transition:width .3s;z-index:25}
+.cols{display:flex;gap:40px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;min-width:0}
+/* Teléfono ficticio */
+.phone{width:300px;height:560px;border:9px solid #1a2531;border-radius:38px;background:#fff;position:relative;overflow:hidden;flex:none;box-shadow:0 14px 30px rgba(19,32,46,.18)}
+.scr{position:absolute;inset:0;padding:20px 18px;display:flex;flex-direction:column;font-size:15px;line-height:1.3;background:#fff}
+.bank{font:600 12px var(--body);color:#6b7a8b;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;display:flex;justify-content:space-between}
+.ph-title{font:700 22px/1.15 var(--display);margin-bottom:14px}
+.lbl{font-size:12px;color:#6b7a8b}
+.val{font-size:15px;font-weight:600;margin-bottom:9px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.btn{display:block;text-align:center;border-radius:12px;padding:13px 10px;font:600 16px var(--body);margin-top:auto}
+.btn.g{background:#19a05f;color:#fff}.btn.p{background:var(--accent);color:#fff}
+.btn.s{background:#fff;border:1.5px solid var(--accent);color:var(--accent);margin-top:8px;padding:10px}
+.lnk{color:var(--accent);font-weight:600;font-size:14px}
+.box{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:10px}
+.inp{border:1px solid #c5cfda;border-radius:8px;height:36px;margin:4px 0 12px;background:#fafbfc}
+.note{background:#fff7e0;border-radius:8px;padding:8px 10px;font-size:13px;color:#6a4b00;margin:2px 0 10px}
+.dlg{border:1px solid #e4a09b;background:var(--bad-soft);border-radius:12px;padding:14px;margin:0 0 14px}
+.dlg b{display:block;color:var(--bad);font-size:17px;margin-bottom:4px}
+.warnbox{background:var(--bad-soft);border-radius:12px;padding:12px 13px;margin-bottom:12px}
+.warnbox b{display:block;font-size:17px;margin-bottom:4px}
+.badge{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font:700 16px var(--display);display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:5}
+.fake{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:#8a99a9}
+.flow{display:flex;gap:46px;align-items:flex-start;margin-top:34px}
+.fc{flex:1;min-width:0;display:flex;flex-direction:column;gap:42px}
+.fb{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px 12px;text-align:center;font:600 22px/1.2 var(--body);position:relative;min-height:100px;display:flex;align-items:center;justify-content:center}
+.fb.go{background:var(--ink);color:#fff}
+.fb.ghost{border:2.5px dashed var(--bad);background:var(--bad-soft);color:var(--bad);font-weight:700}
+.fb.ar::after{content:"→";position:absolute;right:-38px;top:50%;transform:translateY(-50%);font:700 30px var(--display);color:var(--ink2)}
+.fb.dn::before{content:"↓";position:absolute;left:50%;top:-38px;transform:translateX(-50%);font:700 30px var(--display);color:var(--bad)}
+.dim{position:absolute;inset:0;background:rgba(19,32,46,.55);display:flex;align-items:center;padding:0 12px}
+.modal{background:#fff;border-radius:18px;padding:16px 15px 14px;width:100%;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.modal .ic{width:32px;height:32px;border-radius:50%;background:var(--bad-soft);color:var(--bad);font:800 19px var(--display);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.modal h4{font:700 18px/1.2 var(--display);margin-bottom:6px}
+.modal p{font-size:13.5px;line-height:1.35;margin-bottom:6px;color:#2b3b4b}
+.modal .ref{font-size:11px;color:#8a99a9;margin-bottom:10px}
+.leg{display:flex;gap:12px;align-items:center;font-size:23px;line-height:1.25}
+.leg .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font:700 16px var(--display)}
+.cond{font-size:21px;line-height:1.3;padding:5px 0 5px 22px;position:relative}
+.cond::before{content:"";position:absolute;left:0;top:14px;width:10px;height:10px;border-radius:50%;background:var(--ink2)}
+.s4 .big{font-size:44px}.s4 h2{font-size:24px;margin:6px 0 10px!important;min-height:116px}.s4 .card{padding:18px 18px}.s4 .q{color:var(--accent);font-weight:600;font-size:22px;line-height:1.3}.s4 .d{color:var(--ink2);font-size:20px;margin-top:12px;line-height:1.3}
+.rule{display:flex;gap:18px}
+.rule .card{flex:1;padding:16px 22px;border-left:6px solid var(--accent)}
+/* Tarjetas y listas */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+.pill{display:inline-block;font:600 15px var(--body);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px;margin-left:10px;vertical-align:middle}
+.row{display:flex;gap:20px;align-items:center}
+.big{font:800 64px/1 var(--display);color:var(--accent)}
+/* Embudo */
+.fun{display:flex;flex-direction:column;gap:18px}
+.fr{display:grid;grid-template-columns:262px 1fr 150px;gap:14px;align-items:center;font-size:23px}
+.fr .t{height:48px;background:#e8edf3;border-radius:8px;position:relative}
+.fr .t i{position:absolute;left:0;top:0;bottom:0;background:#9db6dc;border-radius:8px;display:flex;align-items:center;padding-left:12px;font:600 22px var(--body);font-style:normal;color:var(--ink)}
+.fr .l{font-size:21px;color:var(--ink2);text-align:right}
+.fr.hot .t i{background:var(--accent);color:#fff}.fr.hot .l{color:var(--accent);font-weight:700}
+.fr.hot{transition:none}
+#exbox{border:2px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--card);margin-bottom:16px;display:flex;align-items:center;gap:18px}
+#exclock{font:800 60px/1 var(--display);font-variant-numeric:tabular-nums;min-width:150px}
+#exbox button{font:600 17px var(--body);background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+#excue{font-size:18px;color:var(--warn);font-weight:600;min-height:24px}
+.task{display:flex;gap:14px;margin-bottom:20px;font-size:25px;line-height:1.3}
+.task b.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font:700 18px var(--display)}
+.task span.v{color:var(--accent);font-weight:700}
+#notes{position:absolute;left:0;right:0;bottom:0;max-height:55%;overflow:auto;background:rgba(19,32,46,.96);color:#e8eef5;padding:20px 40px 56px;font-size:20px;line-height:1.4;z-index:40;display:none}
+#notes.on{display:block}
+#notes b{color:#9fc0f5}
+.hint{position:absolute;right:72px;top:44px;font-size:15px;color:var(--ink2);text-align:right;line-height:1.5}
+.hint kbd{font:600 13px var(--body);border:1px solid var(--line);background:var(--card);border-radius:5px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div id="stage" aria-live="polite">
+<div class="bar" id="bar"></div>
+
+<!-- 1 PORTADA -->
+<section class="slide" data-i="1">
+  <div class="hint"><kbd>→</kbd> avanzar &nbsp; <kbd>←</kbd> volver<br><kbd>S</kbd> iniciar reloj &nbsp; <kbd>N</kbd> notas &nbsp; <kbd>T</kbd> ocultar reloj</div>
+  <div class="cols" style="align-items:center">
+    <div class="col" style="flex:1">
+      <div class="kick">Clase 15 · Unidad 2</div>
+      <h1 style="font-size:62px">Prototipado de flujos alternos y manejo de errores</h1>
+      <p class="sub" style="margin-top:26px">Electiva de profundización Diseño de Experiencia de Usuario<br>Unidad 2: Diseño y prototipado de experiencias interactivas</p>
+      <p class="sub" style="font-size:21px;margin-top:34px">Fabio Rodríguez · Ingeniería en Multimedia · UMNG</p>
+    </div>
+    <div class="col" style="width:300px;align-items:center">
+      <div class="big" style="font-size:230px;color:#c8d6ee;line-height:.9">15</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 QUE HAREMOS HOY -->
+<section class="slide" data-i="2">
+  <div class="kick">Clase 15</div>
+  <h1>¿Qué haremos hoy?</h1>
+  <div class="cols" style="gap:36px;margin-top:28px">
+    <div class="col" style="flex:1.35;gap:18px;margin-top:10px">
+      <div class="task" style="margin:0 0 6px;align-items:center;font-size:29px"><b class="n">1</b><div style="flex:1"><b>Mirar</b> un flujo de pago y sus vacíos</div></div>
+      <div class="task" style="margin:0 0 6px;align-items:center;font-size:29px"><b class="n">2</b><div style="flex:1"><b>Entender</b> el marco y por qué importa</div></div>
+      <div class="task" style="margin:0 0 6px;align-items:center;font-size:29px"><b class="n">3</b><div style="flex:1"><b>Ver</b> una experiencia y las pantallas bien diseñadas</div></div>
+      <div class="task" style="margin:0 0 6px;align-items:center;font-size:29px"><b class="n">4</b><div style="flex:1"><b>Resolver</b> un caso, de forma individual</div></div>
+      <div class="task" style="margin:0 0 6px;align-items:center;font-size:29px"><b class="n">5</b><div style="flex:1"><b>Compartir</b> y cerrar</div></div>
+    </div>
+    <div class="card" style="flex:1;align-self:flex-start">
+      <div class="lbl" style="font-size:17px;font-weight:600;color:var(--accent);letter-spacing:.06em">CAPACIDADES QUE DESARROLLAMOS</div>
+      <p style="margin-top:16px;font-size:26px"><b>Analizar</b> evidencia de uso para encontrar dónde y por qué falla una experiencia</p>
+      <p style="margin-top:16px;font-size:26px"><b>Evaluar</b> una interfaz con criterios y justificar cada decisión</p>
+      <p style="margin-top:16px;font-size:26px"><b>Crear</b> flujos completos: camino ideal, caminos alternos y errores</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 EL FLUJO -->
+<section class="slide" data-i="3">
+  <div class="kick">El flujo que prototipamos en la sesión 14</div>
+  <h1>Vas a enviar $120.000. ¿Este es todo el flujo?</h1>
+  <p class="sub" style="color:var(--ink)">¿Qué dudas tendrías antes de oprimir “Pagar”? ¿Y si sale mal?</p>
+  <div class="flow">
+    <div class="fc"><div class="fb ar">Ingresa la llave</div></div>
+    <div class="fc"><div class="fb ar">Escribe el valor</div></div>
+    <div class="fc" data-step="1" data-until="9"><div class="fb ghost ar">Pantalla de resumen</div></div>
+    <div class="fc"><div class="fb go ar">Pagar</div><div class="fb ghost dn" data-step="2">¿Si el pago falla? Pantalla de error</div></div>
+    <div class="fc"><div class="fb">Pago hecho</div></div>
+  </div>
+</section>
+
+<!-- 4 HEURISTICAS -->
+<section class="slide s4" data-i="4">
+  <div class="kick">Marco teórico · Nielsen (1994)</div>
+  <h1>Cada heurística es una duda del usuario</h1>
+  <div style="display:flex;gap:20px;margin-top:30px">
+    <div class="card" style="flex:1"><div class="big">1</div><h2>Visibilidad del estado del sistema</h2><p class="q">“¿Se hizo el pago?”</p><p class="d">Decir en qué paso va y qué pasó.</p></div>
+    <div class="card" style="flex:1"><div class="big">3</div><h2>Control y libertad del usuario</h2><p class="q">“¿Puedo salir o corregir sin perder lo que escribí?”</p><p class="d">Si se puede deshacer, ofrece deshacer.</p></div>
+    <div class="card" style="flex:1"><div class="big">5</div><h2>Prevención de errores</h2><p class="q">“¿Esto está bien antes de pagar?”</p><p class="d">Si no se puede deshacer, pregunta antes.</p></div>
+    <div class="card" style="flex:1"><div class="big">9</div><h2>Reconocer, diagnosticar y recuperarse de errores</h2><p class="q">“¿Qué pasó y qué hago ahora?”</p><p class="d">Mensaje claro, con salida.</p></div>
+  </div>
+</section>
+
+<!-- 5 POR QUE IMPORTA -->
+<section class="slide" data-i="5">
+  <div class="kick">Marco teórico · Por qué importa</div>
+  <h1 style="font-size:44px;max-width:1080px">Diseñar: costo para el negocio y confianza para los usuarios</h1>
+  <h2 style="margin-top:34px;font-size:28px;color:var(--ink2)">¿Por qué diseñar flujos alternativos y estados de error?</h2>
+  <div style="display:flex;gap:22px;margin-top:20px">
+    <div class="card" style="flex:1"><svg width="52" height="52" viewBox="0 0 56 56" fill="none" stroke="#1f5fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10H12v36h10M26 28h22M40 20l8 8-8 8"/></svg><h2 style="margin-top:12px">La gente se va</h2><p style="font-size:23px">justo antes de pagar</p><span class="pill" style="margin:16px 0 0;font-size:16px">Costo para el negocio</span></div>
+    <div class="card" style="flex:1"><svg width="52" height="52" viewBox="0 0 56 56" fill="none" stroke="#1f5fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="20" r="9"/><path d="M10 48c2-10 10-14 18-14s16 4 18 14"/></svg><h2 style="margin-top:12px">Se paga mal</h2><p style="font-size:23px">un cero de más (1.200.000 en vez de 120.000) o a quien no era porque la llave se parece</p><span class="pill" style="margin:16px 0 0;font-size:16px">Confianza del usuario</span></div>
+    <div class="card" style="flex:1"><svg width="52" height="52" viewBox="0 0 56 56" fill="none" stroke="#1f5fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 32v-6a18 18 0 0136 0v6"/><rect x="8" y="30" width="8" height="14" rx="3"/><rect x="40" y="30" width="8" height="14" rx="3"/><path d="M44 44c0 5-6 6-12 6"/></svg><h2 style="margin-top:12px">Más llamadas a soporte</h2><p style="font-size:23px">por dudas que la pantalla no resolvió</p><span class="pill" style="margin:16px 0 0;font-size:16px">Costo para el negocio</span></div>
+  </div>
+</section>
+
+<!-- 6 EXPERIENCIA PROPIA -->
+<section class="slide" data-i="6" style="justify-content:center">
+  <div class="kick">Experiencia propia · Bre-B</div>
+  <h1 style="font-size:66px;max-width:1040px">La confianza se diseña desde la investigación.</h1>
+  <div style="display:flex;gap:22px;margin-top:50px">
+    <div class="card" style="flex:1"><div class="lbl" style="font-size:16px">1</div><h2>Lo que investigamos con los usuarios</h2></div>
+    <div class="card" style="flex:1"><div class="lbl" style="font-size:16px">2</div><h2>Lo que diseñamos desde el inicio</h2></div>
+    <div class="card" style="flex:1"><div class="lbl" style="font-size:16px">3</div><h2>Lo que aprendí sobre confianza</h2></div>
+  </div>
+</section>
+
+<!-- 7 PANTALLAS DISEÑADAS -->
+<section class="slide" data-i="7">
+  <div class="cols" style="gap:34px">
+    <div style="position:relative;flex:none">
+      <div class="phone">
+        <div class="scr">
+          <div class="bank"><span>Banco Ejemplo</span></div>
+          <div class="ph-title">Revisa antes de pagar</div>
+          <div class="box" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start"><div><div class="lbl">Para</div><div class="val" style="margin:0">Laura Gómez</div><div class="lbl">Llave ••• 3187</div></div><span class="lnk">Cambiar</span></div>
+          <div class="box" style="margin-bottom:8px"><div class="lbl">Desde</div><div class="val" style="margin:0">Cuenta de ahorros ••4521</div></div>
+          <div class="box" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start"><div><div class="lbl">Valor</div><div style="font:800 26px var(--display)">$120.000</div></div><span class="lnk">Editar valor</span></div>
+          <div class="note" style="margin:0 0 8px">El pago es inmediato. Verifica el destinatario.</div>
+          <div class="btn p" style="margin-top:10px">Pagar $120.000</div>
+          <div class="btn s" style="margin-top:8px">Volver</div>
+          <div class="fake">Banco Ejemplo · pantalla ficticia</div>
+        </div>
+      </div>
+      <div class="badge" data-step="1" style="left:-12px;top:128px">1</div>
+      <div class="badge" data-step="2" style="right:-12px;top:399px">2</div>
+      <div class="badge" data-step="3" style="left:-12px;top:461px">3</div>
+      <div class="badge" data-step="4" style="right:-12px;top:269px">4</div>
+      <div class="badge" data-step="5" style="right:-12px;top:337px">5</div>
+    </div>
+    <div style="position:relative;flex:none" data-step="6">
+      <div class="phone">
+        <div class="scr" style="opacity:.9">
+          <div class="bank"><span>Banco Ejemplo</span></div>
+          <div class="ph-title">Revisa antes de pagar</div>
+          <div class="box" style="margin-bottom:8px"><div class="lbl">Para</div><div class="val" style="margin:0">Laura Gómez</div><div class="lbl">Llave ••• 3187</div></div>
+          <div class="box" style="margin-bottom:8px"><div class="lbl">Desde</div><div class="val" style="margin:0">Cuenta de ahorros ••4521</div></div>
+          <div class="box" style="margin-bottom:8px"><div class="lbl">Valor</div><div style="font:800 26px var(--display)">$120.000</div></div>
+          <div class="btn p" style="margin-top:10px">Pagar $120.000</div>
+        </div>
+        <div class="dim"><div class="modal">
+          <div class="ic">!</div>
+          <h4>No pudimos completar el pago</h4>
+          <p>Tu pago no se procesó y tu dinero no salió de tu cuenta.</p>
+          <p><b>Qué puedes hacer:</b> revisa tu conexión e inténtalo de nuevo. Tus datos siguen aquí.</p>
+          <div class="ref">Referencia 4021</div>
+          <div class="btn p" style="margin-top:0">Reintentar</div>
+          <div class="btn s">Volver al resumen</div>
+          <div class="lnk" style="text-align:center;margin-top:10px">Hablar con soporte</div>
+        </div></div>
+      </div>
+      <div class="badge" style="left:-12px;top:176px">A</div>
+      <div class="badge" style="left:-12px;top:268px">B</div>
+      <div class="badge" style="left:-12px;top:396px">C</div>
+    </div>
+    <div class="col" style="flex:1;justify-content:center;gap:11px">
+      <div class="kick" style="margin-bottom:2px">Los dos huecos del slide 3, ya diseñados</div>
+      <h2 style="font-size:28px">Pantalla de resumen</h2>
+      <div class="leg" data-step="1"><b class="n">1</b><span>Resumen claro: a quién, cuánto y desde qué cuenta</span></div>
+      <div class="leg" data-step="2"><b class="n">2</b><span>Acción principal con verbo y monto</span></div>
+      <div class="leg" data-step="3"><b class="n">3</b><span>Salida visible: Volver</span></div>
+      <div class="leg" data-step="4"><b class="n">4</b><span>Corregir junto a cada dato</span></div>
+      <div class="leg" data-step="5"><b class="n">5</b><span>Aviso honesto: el pago es inmediato</span></div>
+      <h2 data-step="6" style="font-size:28px;margin-top:12px">Pantalla de error</h2>
+      <div class="leg" data-step="6"><b class="n">A</b><span>Qué pasó y en qué estado quedó tu dinero</span></div>
+      <div class="leg" data-step="6"><b class="n">B</b><span>Cómo solucionarlo</span></div>
+      <div class="leg" data-step="6"><b class="n">C</b><span>Opciones para continuar o reponerse</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 CRITERIOS -->
+<section class="slide" data-i="8">
+  <div class="kick">Síntesis · Criterios</div>
+  <h1 style="font-size:40px">Criterios de una buena pantalla de resumen y de error</h1>
+  <div class="cols" style="gap:30px;margin-top:22px">
+    <div class="col" style="flex:1;gap:10px"><h2 style="font-size:26px;color:var(--accent);margin-bottom:4px">Resumen: previene</h2><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Información completa y transparente:</b> a quién, cuánto, desde qué cuenta y que es inmediato</p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 5 y 1</span></div><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Acción principal</b> para confirmar</p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 5</span></div><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Salida visible</b></p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 3</span></div><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Permite corregir</b> junto a cada dato</p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 3</span></div></div>
+    <div class="col" style="flex:1;gap:10px"><h2 style="font-size:26px;color:var(--bad);margin-bottom:4px">Error: informa</h2><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Un modal</b> cuando se necesita una acción del usuario para continuar</p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 9</span></div><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Dice qué pasó,</b> en lenguaje claro</p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 9 y 1</span></div><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Brinda confianza:</b> estado del dinero y de los datos</p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 1</span></div><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Explica cómo solucionarlo</b></p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 9</span></div><div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><p style="flex:1;font-size:22px;line-height:1.25"><b>Ofrece cómo continuar</b> o reponerse</p><span class="pill" style="margin:0;font-size:14px;white-space:nowrap">Heur. 3 y 9</span></div></div>
+  </div>
+</section>
+
+<!-- 9 CASO -->
+<section class="slide" data-i="9">
+  <div class="kick">El caso · Banco Ejemplo, una semana (datos simulados)</div>
+  <h2 style="font-size:34px;margin-bottom:22px">¿Dónde se pierde más gente y qué pasa después?</h2>
+  <div class="cols" style="gap:44px">
+    <div class="col" style="width:640px">
+      <div class="fun">
+        <div class="fr"><span>Inician la transferencia</span><div class="t"><i style="width:100%">1.000</i></div><span class="l"></span></div>
+        <div class="fr"><span>Ingresan llave y valor</span><div class="t"><i style="width:88%">880</i></div><span class="l">−120 (12 %)</span></div>
+        <div class="fr" id="r3"><span>Oprimen “Pagar”</span><div class="t"><i style="width:64%">640</i></div><span class="l">−240 (27 %)</span></div>
+        <div class="fr"><span>Pago exitoso</span><div class="t"><i style="width:60%">600</i></div><span class="l">−40 (6 %)</span></div>
+      </div>
+      <p data-step="1" style="margin-top:26px;font-size:25px;color:var(--accent);font-weight:600">La mayor pérdida ocurre antes de oprimir “Pagar”: 240 personas llegan hasta ahí y no pagan. ¿Qué dudas tendrían?</p>
+    </div>
+    <div class="col" data-step="2" style="flex:1;gap:14px">
+      <div class="card" style="padding:18px 22px"><h2 style="font-size:24px;margin-bottom:10px">De quienes sí oprimen “Pagar”</h2>
+        <div class="leg" style="margin-bottom:8px"><b class="big" style="font-size:38px;min-width:64px">12</b><span>reportan haber pagado a otra persona</span></div>
+        <div class="leg"><b class="big" style="font-size:38px;min-width:64px">40</b><span>ven un error (“Error 4021”) y no pagan</span></div>
+      </div>
+      <div class="card" style="padding:18px 22px"><h2 style="font-size:24px;margin-bottom:10px">Qué hacen esos 40</h2>
+        <div class="leg" style="margin-bottom:8px"><b class="big" style="font-size:38px;min-width:64px">18</b><span>reintentan; 5 terminan pagando dos veces</span></div>
+        <div class="leg" style="margin-bottom:8px"><b class="big" style="font-size:38px;min-width:64px">14</b><span>abandonan</span></div>
+        <div class="leg"><b class="big" style="font-size:38px;min-width:64px">8</b><span>llaman a soporte</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 INSTRUCCIONES Y RELOJ -->
+<section class="slide" data-i="10">
+  <div class="kick">Ejercicio individual</div>
+  <div class="cols" style="gap:44px;margin-top:4px">
+    <div class="col" style="width:520px">
+      <div id="exbox"><div id="exclock">8:00</div><div><button id="exgo">Iniciar (Enter)</button><div id="excue"></div></div></div>
+      <div class="task"><b class="n">1</b><div><span class="v">Analiza.</span> Marca dónde se pierde más gente y escribe la duda del usuario en ese punto.</div></div>
+      <div class="task"><b class="n">2</b><div><span class="v">Evalúa.</span> Revisa el flujo actual con los criterios de la derecha. ¿Qué le falta?</div></div>
+      <div class="task"><b class="n">3</b><div><span class="v">Crea.</span> Dibuja en papel las dos pantallas que faltan: <b>resumen</b> y <b>error</b>.</div></div>
+    </div>
+    <div class="col" style="flex:1;gap:16px">
+      <div class="card" style="padding:18px 22px"><h2 style="font-size:26px;margin-bottom:8px;color:var(--accent)">Una buena pantalla de resumen contiene</h2>
+        <div class="cond">Información completa y transparente</div><div class="cond">Acción principal para confirmar</div><div class="cond">Salida visible</div><div class="cond">Permite corregir</div></div>
+      <div class="card" style="padding:18px 22px"><h2 style="font-size:26px;margin-bottom:8px;color:var(--bad)">Una buena pantalla de error contiene</h2>
+        <div class="cond">Un modal cuando se necesita una acción del usuario para continuar</div><div class="cond">Dice qué pasó, en lenguaje claro</div><div class="cond">Brinda confianza</div><div class="cond">Explica cómo solucionarlo</div><div class="cond">Ofrece cómo continuar o reponerse</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 SOCIALIZACION -->
+<section class="slide" data-i="11">
+  <div class="kick">Socialización · 2 minutos</div>
+  <h1>Comparte tu boceto en 40 segundos</h1>
+  <div class="cols" style="gap:40px;margin-top:30px">
+    <div class="col" style="flex:1;gap:14px">
+      <div class="card"><h2>Una cosa bien resuelta</h2></div>
+      <div class="card"><h2>Una cosa que agregarías</h2></div>
+      <div class="card"><h2>La heurística que lo justifica</h2></div>
+    </div>
+    <div class="card" style="flex:1"><h2 style="margin-bottom:12px">Criterios</h2><p><b>Resumen:</b> información completa, acción principal, salida visible, permite corregir</p><p style="margin-top:10px"><b>Error:</b> modal, qué pasó, confianza, cómo solucionarlo, cómo continuar</p></div>
+  </div>
+</section>
+
+<!-- 12 CIERRE -->
+<section class="slide" data-i="12">
+  <div class="cols" style="gap:48px;align-items:center">
+    <div class="col" style="flex:1;gap:22px">
+      <h1 style="font-size:54px">Diseñar el error es diseñar confianza.</h1>
+      <p><b>Próxima sesión · 16.</b> Prototipos de alta fidelidad y microinteracciones</p>
+      <p><b>Para traer:</b> su prototipo clicable de la sesión 14 con tres puntos donde el usuario podría equivocarse</p>
+    </div>
+    <div class="col" style="width:340px;align-items:center;gap:12px">
+      <div style="background:#fff;padding:16px;border-radius:16px;border:1px solid var(--line)"><svg width="200" height="200" version="1.1" viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg"><path d="M0,0H1V1H0zM1,0H2V1H1zM2,0H3V1H2zM3,0H4V1H3zM4,0H5V1H4zM5,0H6V1H5zM6,0H7V1H6zM10,0H11V1H10zM11,0H12V1H11zM12,0H13V1H12zM13,0H14V1H13zM14,0H15V1H14zM16,0H17V1H16zM17,0H18V1H17zM18,0H19V1H18zM19,0H20V1H19zM22,0H23V1H22zM23,0H24V1H23zM24,0H25V1H24zM25,0H26V1H25zM26,0H27V1H26zM27,0H28V1H27zM28,0H29V1H28zM0,1H1V2H0zM6,1H7V2H6zM8,1H9V2H8zM9,1H10V2H9zM10,1H11V2H10zM11,1H12V2H11zM14,1H15V2H14zM15,1H16V2H15zM16,1H17V2H16zM17,1H18V2H17zM19,1H20V2H19zM20,1H21V2H20zM22,1H23V2H22zM28,1H29V2H28zM0,2H1V3H0zM2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM6,2H7V3H6zM9,2H10V3H9zM10,2H11V3H10zM11,2H12V3H11zM12,2H13V3H12zM13,2H14V3H13zM14,2H15V3H14zM15,2H16V3H15zM19,2H20V3H19zM22,2H23V3H22zM24,2H25V3H24zM25,2H26V3H25zM26,2H27V3H26zM28,2H29V3H28zM0,3H1V4H0zM2,3H3V4H2zM3,3H4V4H3zM4,3H5V4H4zM6,3H7V4H6zM9,3H10V4H9zM10,3H11V4H10zM11,3H12V4H11zM13,3H14V4H13zM14,3H15V4H14zM18,3H19V4H18zM19,3H20V4H19zM22,3H23V4H22zM24,3H25V4H24zM25,3H26V4H25zM26,3H27V4H26zM28,3H29V4H28zM0,4H1V5H0zM2,4H3V5H2zM3,4H4V5H3zM4,4H5V5H4zM6,4H7V5H6zM8,4H9V5H8zM9,4H10V5H9zM10,4H11V5H10zM12,4H13V5H12zM14,4H15V5H14zM15,4H16V5H15zM16,4H17V5H16zM19,4H20V5H19zM22,4H23V5H22zM24,4H25V5H24zM25,4H26V5H25zM26,4H27V5H26zM28,4H29V5H28zM0,5H1V6H0zM6,5H7V6H6zM9,5H10V6H9zM11,5H12V6H11zM12,5H13V6H12zM13,5H14V6H13zM15,5H16V6H15zM16,5H17V6H16zM17,5H18V6H17zM18,5H19V6H18zM19,5H20V6H19zM22,5H23V6H22zM28,5H29V6H28zM0,6H1V7H0zM1,6H2V7H1zM2,6H3V7H2zM3,6H4V7H3zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM12,6H13V7H12zM14,6H15V7H14zM16,6H17V7H16zM18,6H19V7H18zM20,6H21V7H20zM22,6H23V7H22zM23,6H24V7H23zM24,6H25V7H24zM25,6H26V7H25zM26,6H27V7H26zM27,6H28V7H27zM28,6H29V7H28zM10,7H11V8H10zM11,7H12V8H11zM13,7H14V8H13zM14,7H15V8H14zM16,7H17V8H16zM17,7H18V8H17zM20,7H21V8H20zM0,8H1V9H0zM2,8H3V9H2zM4,8H5V9H4zM6,8H7V9H6zM9,8H10V9H9zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM17,8H18V9H17zM19,8H20V9H19zM20,8H21V9H20zM24,8H25V9H24zM27,8H28V9H27zM0,9H1V10H0zM4,9H5V10H4zM5,9H6V10H5zM7,9H8V10H7zM8,9H9V10H8zM10,9H11V10H10zM11,9H12V10H11zM14,9H15V10H14zM16,9H17V10H16zM21,9H22V10H21zM22,9H23V10H22zM25,9H26V10H25zM28,9H29V10H28zM1,10H2V11H1zM2,10H3V11H2zM3,10H4V11H3zM5,10H6V11H5zM6,10H7V11H6zM8,10H9V11H8zM13,10H14V11H13zM16,10H17V11H16zM18,10H19V11H18zM20,10H21V11H20zM21,10H22V11H21zM22,10H23V11H22zM23,10H24V11H23zM26,10H27V11H26zM27,10H28V11H27zM28,10H29V11H28zM0,11H1V12H0zM2,11H3V12H2zM3,11H4V12H3zM4,11H5V12H4zM10,11H11V12H10zM12,11H13V12H12zM16,11H17V12H16zM17,11H18V12H17zM19,11H20V12H19zM20,11H21V12H20zM21,11H22V12H21zM24,11H25V12H24zM27,11H28V12H27zM4,12H5V13H4zM5,12H6V13H5zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM9,12H10V13H9zM10,12H11V13H10zM11,12H12V13H11zM12,12H13V13H12zM15,12H16V13H15zM16,12H17V13H16zM17,12H18V13H17zM20,12H21V13H20zM21,12H22V13H21zM22,12H23V13H22zM25,12H26V13H25zM27,12H28V13H27zM28,12H29V13H28zM0,13H1V14H0zM1,13H2V14H1zM2,13H3V14H2zM5,13H6V14H5zM8,13H9V14H8zM11,13H12V14H11zM13,13H14V14H13zM16,13H17V14H16zM17,13H18V14H17zM18,13H19V14H18zM20,13H21V14H20zM22,13H23V14H22zM25,13H26V14H25zM28,13H29V14H28zM0,14H1V15H0zM4,14H5V15H4zM6,14H7V15H6zM10,14H11V15H10zM14,14H15V15H14zM20,14H21V15H20zM22,14H23V15H22zM25,14H26V15H25zM27,14H28V15H27zM28,14H29V15H28zM0,15H1V16H0zM5,15H6V16H5zM7,15H8V16H7zM8,15H9V16H8zM9,15H10V16H9zM13,15H14V16H13zM14,15H15V16H14zM15,15H16V16H15zM16,15H17V16H16zM17,15H18V16H17zM18,15H19V16H18zM21,15H22V16H21zM22,15H23V16H22zM23,15H24V16H23zM25,15H26V16H25zM27,15H28V16H27zM1,16H2V17H1zM4,16H5V17H4zM5,16H6V17H5zM6,16H7V17H6zM8,16H9V17H8zM9,16H10V17H9zM11,16H12V17H11zM14,16H15V17H14zM15,16H16V17H15zM16,16H17V17H16zM17,16H18V17H17zM19,16H20V17H19zM21,16H22V17H21zM22,16H23V17H22zM23,16H24V17H23zM25,16H26V17H25zM27,16H28V17H27zM28,16H29V17H28zM7,17H8V18H7zM8,17H9V18H8zM10,17H11V18H10zM12,17H13V18H12zM14,17H15V18H14zM16,17H17V18H16zM17,17H18V18H17zM20,17H21V18H20zM21,17H22V18H21zM22,17H23V18H22zM25,17H26V18H25zM26,17H27V18H26zM28,17H29V18H28zM0,18H1V19H0zM2,18H3V19H2zM5,18H6V19H5zM6,18H7V19H6zM7,18H8V19H7zM11,18H12V19H11zM13,18H14V19H13zM17,18H18V19H17zM18,18H19V19H18zM27,18H28V19H27zM28,18H29V19H28zM1,19H2V20H1zM2,19H3V20H2zM3,19H4V20H3zM5,19H6V20H5zM8,19H9V20H8zM9,19H10V20H9zM10,19H11V20H10zM11,19H12V20H11zM12,19H13V20H12zM15,19H16V20H15zM16,19H17V20H16zM17,19H18V20H17zM19,19H20V20H19zM20,19H21V20H20zM24,19H25V20H24zM25,19H26V20H25zM27,19H28V20H27zM0,20H1V21H0zM2,20H3V21H2zM4,20H5V21H4zM6,20H7V21H6zM8,20H9V21H8zM9,20H10V21H9zM10,20H11V21H10zM11,20H12V21H11zM12,20H13V21H12zM17,20H18V21H17zM18,20H19V21H18zM20,20H21V21H20zM21,20H22V21H21zM22,20H23V21H22zM23,20H24V21H23zM24,20H25V21H24zM8,21H9V22H8zM9,21H10V22H9zM11,21H12V22H11zM13,21H14V22H13zM16,21H17V22H16zM19,21H20V22H19zM20,21H21V22H20zM24,21H25V22H24zM26,21H27V22H26zM27,21H28V22H27zM28,21H29V22H28zM0,22H1V23H0zM1,22H2V23H1zM2,22H3V23H2zM3,22H4V23H3zM4,22H5V23H4zM5,22H6V23H5zM6,22H7V23H6zM9,22H10V23H9zM11,22H12V23H11zM14,22H15V23H14zM17,22H18V23H17zM19,22H20V23H19zM20,22H21V23H20zM22,22H23V23H22zM24,22H25V23H24zM25,22H26V23H25zM27,22H28V23H27zM28,22H29V23H28zM0,23H1V24H0zM6,23H7V24H6zM9,23H10V24H9zM10,23H11V24H10zM12,23H13V24H12zM13,23H14V24H13zM14,23H15V24H14zM16,23H17V24H16zM17,23H18V24H17zM20,23H21V24H20zM24,23H25V24H24zM25,23H26V24H25zM27,23H28V24H27zM0,24H1V25H0zM2,24H3V25H2zM3,24H4V25H3zM4,24H5V25H4zM6,24H7V25H6zM8,24H9V25H8zM9,24H10V25H9zM14,24H15V25H14zM15,24H16V25H15zM16,24H17V25H16zM17,24H18V25H17zM20,24H21V25H20zM21,24H22V25H21zM22,24H23V25H22zM23,24H24V25H23zM24,24H25V25H24zM27,24H28V25H27zM28,24H29V25H28zM0,25H1V26H0zM2,25H3V26H2zM3,25H4V26H3zM4,25H5V26H4zM6,25H7V26H6zM9,25H10V26H9zM10,25H11V26H10zM11,25H12V26H11zM14,25H15V26H14zM23,25H24V26H23zM24,25H25V26H24zM26,25H27V26H26zM27,25H28V26H27zM28,25H29V26H28zM0,26H1V27H0zM2,26H3V27H2zM3,26H4V27H3zM4,26H5V27H4zM6,26H7V27H6zM8,26H9V27H8zM9,26H10V27H9zM14,26H15V27H14zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM23,26H24V27H23zM24,26H25V27H24zM25,26H26V27H25zM28,26H29V27H28zM0,27H1V28H0zM6,27H7V28H6zM11,27H12V28H11zM12,27H13V28H12zM13,27H14V28H13zM14,27H15V28H14zM16,27H17V28H16zM17,27H18V28H17zM18,27H19V28H18zM20,27H21V28H20zM23,27H24V28H23zM24,27H25V28H24zM27,27H28V28H27zM0,28H1V29H0zM1,28H2V29H1zM2,28H3V29H2zM3,28H4V29H3zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM8,28H9V29H8zM11,28H12V29H11zM15,28H16V29H15zM16,28H17V29H16zM17,28H18V29H17zM19,28H20V29H19zM20,28H21V29H20zM21,28H22V29H21zM23,28H24V29H23zM24,28H25V29H24zM27,28H28V29H27zM28,28H29V29H28z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg></div>
+      <p style="font-size:19px;text-align:center;color:var(--ink2)">Material de hoy<br>fnrodriguezd.github.io/umng</p>
+    </div>
+  </div>
+</section>
+
+<div class="foot"><span><a href="../" style="color:var(--accent);font-weight:600;text-decoration:none">‹ Volver a la clase</a> &nbsp;·&nbsp; Clase 15 · Prototipado de flujos alternos y manejo de errores</span><span class="r"><button id="clk" title="Clic o S: iniciar o detener el reloj">Reloj detenido · S para iniciar</button><span id="pg">1 / 12</span></span></div>
+<button class="nav" id="prev" aria-label="Anterior">‹</button><button class="nav" id="next" aria-label="Siguiente">›</button>
+<div id="notes"></div>
+</div>
+<script>
+(function(){
+var T=[[0,45],[45,75],[120,120],[240,150],[390,90],[480,90],[570,150],[720,120],[840,150],[990,630],[1620,120],[1740,60]];
+var NOTES=[
+"<b>0:00 a 0:45.</b> Saludo, enlace con la sesión 14 (prototipos clicables del flujo ideal) y pedir al jurado que haga de estudiantes. Frase: «Hoy prototiparemos lo que casi nunca se prototipa: qué pasa cuando algo sale mal.»",
+"<b>0:45 a 2:00.</b> Cinco cosas que haremos, en orden, y las tres capacidades que desarrolla la clase: analizar evidencia, evaluar con criterios, crear flujos completos. El caso es una transferencia por Bre-B.",
+"<b>2:00 a 4:00.</b> Es el flujo de la sesión 14: solo el camino ideal. Pregunta al jurado: ¿qué dudas tendrían antes de oprimir Pagar? Clic 1: aparece el hueco «pantalla de resumen». Clic 2: «¿si el pago falla? pantalla de error». Frase: «El error más caro en un prototipo no es una pantalla mal diseñada, es la que nadie diseñó.»",
+"<b>4:00 a 6:30.</b> Cuatro heurísticas, cada una es una duda del usuario: 1 ¿se hizo?, 3 ¿puedo salir o corregir? (si se puede deshacer, ofrece deshacer), 5 ¿está bien antes de pagar? (si no se puede deshacer, pregunta antes), 9 ¿qué pasó y qué hago? Si se puede, mencione que no se pregunta por todo: la fricción debe ser proporcional al riesgo.",
+"<b>6:30 a 8:00.</b> Diseñar tiene un costo para el negocio (abandono, soporte) y un costo de confianza para el usuario (pagos errados). Ejemplos: un cero de más, o pagar a quien no era porque la llave se parece. Decir que el embudo del caso es simulado.",
+"<b>8:00 a 9:30.</b> Historia propia: diseñé Bre-B desde la investigación con usuarios, y la confianza se diseñó desde el inicio. Estructura: qué investigamos, qué diseñamos desde el inicio, qué aprendí. Sin cifras confidenciales.",
+"<b>9:30 a 12:00.</b> Los dos huecos del slide 3, ya diseñados. Clic 1 a 5: se nombra cada elemento cuando aparece. Clic 6: el modal de error con A qué pasó, B cómo solucionarlo, C opciones para continuar o reponerse. Pregunta: ¿por qué un modal y no un banner?",
+"<b>12:00 a 14:00.</b> De los ejemplos a los criterios que ellos usarán en el ejercicio: son los mismos del slide 10. Resumen: información completa y transparente, acción principal, salida visible, permite corregir. Error: modal, qué pasó, brinda confianza, cómo solucionarlo, cómo continuar. Cada uno responde a una heurística",
+"<b>14:00 a 16:30.</b> Repartir la hoja. Preguntar dónde se pierde más gente. Clic: la mayor pérdida es antes de oprimir Pagar (240 personas, 27 %). Pregunta: ¿qué dudas tendrían? Segundo clic: de quienes sí pagan, 12 pagaron a otra persona y 40 vieron un error; de esos, 18 reintentan (5 pagan doble), 14 abandonan, 8 llaman. Es evidencia de que faltan el resumen (previene) y el error (informa).",
+"<b>16:30 a 27:00.</b> Ejercicio individual. Leer los tres pasos y los criterios de las dos pantallas (2:30). Enter inicia 8 minutos. Preguntas guía: ¿dónde dice a quién paga?, ¿qué pasa si se equivocó en un cero?, si falla, ¿qué sabe y qué puede hacer?",
+"<b>27:00 a 29:00.</b> Socialización: una persona muestra su boceto en 40 s y se contrasta con los criterios: una cosa bien resuelta, una que agregaría y la heurística que lo justifica. Si hay tiempo, otra persona.",
+"<b>29:00 a 30:00.</b> Cierre: sesión 16, tarea y QR."
+];
+var slides=[].slice.call(document.querySelectorAll('.slide')),N=slides.length,i=0,step=0,all=false;
+var stage=document.getElementById('stage');
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+function maxStep(el){var m=0;[].forEach.call(el.querySelectorAll('[data-step]'),function(e){m=Math.max(m,+e.dataset.step)});return m}
+function render(){
+  slides.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  var el=slides[i];
+  [].forEach.call(el.querySelectorAll('[data-step]'),function(e){e.classList.toggle('hid',!all&&step<+e.dataset.step)});
+  [].forEach.call(el.querySelectorAll('[data-until]'),function(e){e.classList.toggle('gone',(all?9:step)>=+e.dataset.until)});
+  [].forEach.call(el.querySelectorAll('[data-step][data-until]'),function(e){e.classList.toggle('gone',(all?9:step)>=+e.dataset.until||(!all&&step<+e.dataset.step))});
+  if(i===8){document.getElementById('r3').classList.toggle('hot',all||step>=1)}
+  document.getElementById('pg').textContent=(i+1)+' / '+N;
+  document.getElementById('bar').style.width=((i+1)/N*100)+'%';
+  document.getElementById('notes').innerHTML=NOTES[i];
+  try{history.replaceState(null,'','#slide'+(i+1))}catch(e){}
+}
+function next(){
+  var m=maxStep(slides[i]);
+  if(step<m){step++;render();return}
+  if(i<N-1){if(i===0&&!t0)startClock(45);i++;step=0;render()}
+}
+function prev(){
+  if(step>0){step--;render();return}
+  if(i>0){i--;step=maxStep(slides[i]);render()}
+}
+/* Reloj de clase */
+var t0=null,clk=document.getElementById('clk'),clkOn=true;
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function startClock(off){t0=Date.now()-(off||0)*1000}
+function tick(){
+  if(!t0){clk.textContent='Reloj detenido · S para iniciar';clk.className='';return}
+  var el=(Date.now()-t0)/1000,end=T[i][0]+T[i][1],rem=end-el;
+  clk.textContent=fmt(el)+' de 30:00 · '+(rem>=0?'restan '+fmt(rem)+' en este slide':'+'+fmt(-rem)+' de más');
+  clk.className=rem>=0?'ok':(rem>-60?'warn':'late');
+  if(ex){var r=(ex.end-Date.now())/1000,used=480-r,c=document.getElementById('excue');
+    document.getElementById('exclock').textContent=fmt(Math.ceil(r));
+    c.textContent=r<=0?'Tiempo. Pasen a socializar.':(used>=120&&used<150?'Dos minutos: deberían estar pasando al boceto.':(used>=360&&used<390?'Dos minutos para cerrar.':''));
+  }
+}
+setInterval(tick,400);
+clk.addEventListener('click',function(){t0?(t0=null):startClock(T[i][0]);tick()});
+/* Ejercicio */
+var ex=null;
+function startEx(){ex={end:Date.now()+480000};if(!t0)startClock(990);tick()}
+document.getElementById('exgo').addEventListener('click',function(e){e.stopPropagation();startEx()});
+/* Entradas */
+addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
+  else if(k==='Home'){i=0;step=0;render()}
+  else if(k==='End'){i=N-1;step=0;render()}
+  else if(k==='Enter'&&i===9){startEx()}
+  else if(k==='s'||k==='S'){t0?(t0=null):startClock(T[i][0]);tick()}
+  else if(k==='r'||k==='R'){t0=null;ex=null;document.getElementById('exclock').textContent='8:00';document.getElementById('excue').textContent='';tick()}
+  else if(k==='n'||k==='N'){document.getElementById('notes').classList.toggle('on')}
+  else if(k==='t'||k==='T'){clkOn=!clkOn;clk.style.visibility=clkOn?'visible':'hidden'}
+  else if(k==='a'||k==='A'){all=!all;render()}
+});
+document.getElementById('next').addEventListener('click',next);
+document.getElementById('prev').addEventListener('click',prev);
+stage.addEventListener('click',function(e){if(e.target.closest('button,a,#notes'))return;var r=stage.getBoundingClientRect();(e.clientX-r.left)>r.width*0.35?next():prev()});
+var h=(location.hash||'').match(/^#slide(\d+)$/);if(h){i=Math.min(N,Math.max(1,+h[1]))-1}
+render();
+})();
+</script>
+</body>
+</html>

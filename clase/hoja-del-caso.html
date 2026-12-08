@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hoja del caso · Clase 15</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#13202e;--ink2:#46586b;--line:#c9d3df;--accent:#1f5fbf;--bad:#b3261e;--display:'Schibsted Grotesk',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 var(--body);color:var(--ink);background:#e9edf2}
+.bar{position:sticky;top:0;background:#13202e;color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;font-size:14px;z-index:5}
+.bar a{color:#cfe0fb}.bar button{margin-left:auto;background:#1f5fbf;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px var(--body);cursor:pointer}
+.page{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:14mm 15mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+h1{font:800 24px/1.1 var(--display)}h2{font:700 15px var(--display);margin:14px 0 6px;color:var(--accent);letter-spacing:.02em}
+.meta{color:var(--ink2);font-size:13px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}th{background:#eef3fa}td.n,th.n{text-align:right}
+.flow{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px}.flow b{border:1.5px solid var(--ink);border-radius:8px;padding:5px 9px;font-weight:600}.flow i{font-style:normal;color:var(--ink2)}
+ol.t{margin-left:18px}ol.t li{margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:9px 12px}.box h3{font:700 14px var(--display);margin-bottom:4px}
+.box.r h3{color:var(--bad)}.box.b h3{color:var(--accent)}
+.box ul{margin-left:16px}
+.draw{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:10px}
+.ph{border:2px solid var(--ink);border-radius:26px;height:178mm;position:relative;padding:12px}
+.ph span{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:#fff;padding:0 10px;font:700 14px var(--display);top:-11px}
+.line{margin-top:16px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.sim{color:var(--ink2);font-size:12px;margin-top:10px}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;page-break-after:always;width:auto;min-height:auto;padding:0}@page{size:A4;margin:14mm 15mm}}
+</style></head><body>
+<div class="bar"><a href="./">‹ La clase</a><span>Hoja del caso · tamaño carta/A4, dos caras</span><button onclick="window.print()">Imprimir</button></div>
+<div class="page">
+<h1>Banco Ejemplo · Transferencia por Bre-B</h1>
+<p class="meta">Clase 15 · Prototipado de flujos alternos y manejo de errores · Ejercicio individual de 8 minutos · Datos simulados</p>
+<h2>1. Los datos de una semana</h2>
+<table><tr><th>Paso</th><th class="n">Personas</th><th class="n">Pérdida</th></tr>
+<tr><td>Inician la transferencia</td><td class="n">1.000</td><td class="n"></td></tr>
+<tr><td>Ingresan llave y valor</td><td class="n">880</td><td class="n">−120 (12 %)</td></tr>
+<tr><td>Oprimen “Pagar”</td><td class="n">640</td><td class="n">−240 (27 %)</td></tr>
+<tr><td>Pago exitoso</td><td class="n">600</td><td class="n">−40 (6 %)</td></tr></table>
+<div class="two" style="margin-top:8px">
+<div class="box"><h3>De quienes sí oprimen “Pagar”</h3><ul><li><b>12</b> reportan haber pagado a otra persona</li><li><b>40</b> ven un error (“Error 4021”) y no pagan</li></ul></div>
+<div class="box"><h3>Qué hacen esos 40</h3><ul><li><b>18</b> reintentan; 5 terminan pagando dos veces</li><li><b>14</b> abandonan</li><li><b>8</b> llaman a soporte</li></ul></div></div>
+<h2>2. El flujo actual</h2>
+<div class="flow"><b>Ingresa la llave</b><i>→</i><b>Escribe el valor</b><i>→</i><b>Pagar</b><i>→</i><b>Pago hecho</b></div>
+<p class="meta" style="margin-top:6px">No hay pantalla de resumen antes de pagar ni pantalla de error si el pago falla.</p>
+<h2>3. Lo que vas a hacer</h2>
+<ol class="t"><li><b>Analiza.</b> Marca en la tabla dónde se pierde más gente y escribe la duda del usuario en ese punto.</li><li><b>Evalúa.</b> Revisa el flujo actual con los criterios de abajo. ¿Qué le falta?</li><li><b>Crea.</b> En la otra cara, dibuja las dos pantallas que faltan: <b>resumen</b> y <b>error</b>.</li></ol>
+<h2>4. Criterios de una buena pantalla</h2>
+<div class="two">
+<div class="box b"><h3>Una buena pantalla de resumen contiene</h3><ul><li>Información completa y transparente</li><li>Acción principal para confirmar</li><li>Salida visible</li><li>Permite corregir</li></ul></div>
+<div class="box r"><h3>Una buena pantalla de error contiene</h3><ul><li>Un modal cuando se necesita una acción del usuario para continuar</li><li>Dice qué pasó, en lenguaje claro</li><li>Brinda confianza</li><li>Explica cómo solucionarlo</li><li>Ofrece cómo continuar o reponerse</li></ul></div></div>
+<p class="line">La duda del usuario que resuelvo es: </p>
+</div>
+<div class="page">
+<h1>Mis dos pantallas</h1>
+<p class="meta">Dibuja dentro de cada celular. Los datos de ejemplo: María Pérez, llave 300 *** 4567, cuenta de ahorros *4521, valor $120.000, referencia 4021.</p>
+<div class="draw"><div class="ph"><span>Pantalla 1 · Resumen</span></div><div class="ph"><span>Pantalla 2 · Error</span></div></div>
+<p class="sim">Banco Ejemplo es ficticio: no representa a ningún banco real.</p>
+</div>
+</body></html>

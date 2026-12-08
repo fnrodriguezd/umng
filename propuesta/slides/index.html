@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta de investigación · Confianza al pagar</title>
+<meta name="claude:search" content="Presentación de 8 slides de 12 minutos para la propuesta de investigación Diseñar y medir la confianza al pagar en mipymes agroalimentarias de Sabana Centro y Ubaté. Flechas del teclado, reloj y notas con N.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: proyector en salón claro. Fondo gris frío, tinta azul oscura, un solo acento azul; rojo y verde solo para estados. Una sola escena de 1280x720 escalada. */
+:root{
+  --ink:#13202e; --ink2:#46586b; --paper:#f3f5f8; --card:#ffffff; --line:#d3dbe5;
+  --accent:#1f5fbf; --accent-soft:#e2ebf9; --good:#1c7a4a; --good-soft:#e1f2e9; --bad:#b3261e; --bad-soft:#fbe7e5; --warn:#a15c00;
+  --display:'Schibsted Grotesk',system-ui,sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0e1620;overflow:hidden}
+body{font-family:var(--body);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--paper);overflow:hidden}
+.slide{position:absolute;inset:0;padding:44px 72px 70px;display:none;flex-direction:column;background:var(--paper)}
+.slide.on{display:flex}
+.kick{font:600 17px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+h1{font:800 46px/1.08 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 30px/1.15 var(--display);text-wrap:balance}
+p,li{font-size:25px;line-height:1.35}
+.sub{color:var(--ink2);font-size:24px;margin-top:12px}
+.hid{opacity:0;visibility:hidden}.gone{display:none!important}
+[data-step]{transition:opacity .25s}
+.foot{position:absolute;left:72px;right:72px;bottom:18px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink2);z-index:20}
+.foot .r{display:flex;gap:14px;align-items:center}
+#clk{font:500 14px var(--body);border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:4px 12px;cursor:pointer}
+#clk.ok{border-color:#9ccdb2;color:var(--good)}#clk.warn{border-color:#e0b66f;color:var(--warn)}#clk.late{border-color:#e4a09b;color:var(--bad);background:var(--bad-soft)}
+.nav{position:absolute;bottom:12px;z-index:30;border:0;background:transparent;color:#8a99a9;font-size:22px;width:44px;height:36px;cursor:pointer}
+#prev{left:20px}#next{right:20px}
+.bar{position:absolute;left:0;top:0;height:5px;background:var(--accent);transition:width .3s;z-index:25}
+.cols{display:flex;gap:40px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;min-width:0}
+/* Teléfono ficticio */
+.phone{width:300px;height:560px;border:9px solid #1a2531;border-radius:38px;background:#fff;position:relative;overflow:hidden;flex:none;box-shadow:0 14px 30px rgba(19,32,46,.18)}
+.scr{position:absolute;inset:0;padding:20px 18px;display:flex;flex-direction:column;font-size:15px;line-height:1.3;background:#fff}
+.bank{font:600 12px var(--body);color:#6b7a8b;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;display:flex;justify-content:space-between}
+.ph-title{font:700 22px/1.15 var(--display);margin-bottom:14px}
+.lbl{font-size:12px;color:#6b7a8b}
+.val{font-size:15px;font-weight:600;margin-bottom:9px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.btn{display:block;text-align:center;border-radius:12px;padding:13px 10px;font:600 16px var(--body);margin-top:auto}
+.btn.g{background:#19a05f;color:#fff}.btn.p{background:var(--accent);color:#fff}
+.btn.s{background:#fff;border:1.5px solid var(--accent);color:var(--accent);margin-top:8px;padding:10px}
+.lnk{color:var(--accent);font-weight:600;font-size:14px}
+.box{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:10px}
+.inp{border:1px solid #c5cfda;border-radius:8px;height:36px;margin:4px 0 12px;background:#fafbfc}
+.note{background:#fff7e0;border-radius:8px;padding:8px 10px;font-size:13px;color:#6a4b00;margin:2px 0 10px}
+.dlg{border:1px solid #e4a09b;background:var(--bad-soft);border-radius:12px;padding:14px;margin:0 0 14px}
+.dlg b{display:block;color:var(--bad);font-size:17px;margin-bottom:4px}
+.warnbox{background:var(--bad-soft);border-radius:12px;padding:12px 13px;margin-bottom:12px}
+.warnbox b{display:block;font-size:17px;margin-bottom:4px}
+.badge{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font:700 16px var(--display);display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:5}
+.fake{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:#8a99a9}
+.flow{display:flex;gap:46px;align-items:flex-start;margin-top:34px}
+.fc{flex:1;min-width:0;display:flex;flex-direction:column;gap:42px}
+.fb{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px 12px;text-align:center;font:600 22px/1.2 var(--body);position:relative;min-height:100px;display:flex;align-items:center;justify-content:center}
+.fb.go{background:var(--ink);color:#fff}
+.fb.ghost{border:2.5px dashed var(--bad);background:var(--bad-soft);color:var(--bad);font-weight:700}
+.fb.ar::after{content:"→";position:absolute;right:-38px;top:50%;transform:translateY(-50%);font:700 30px var(--display);color:var(--ink2)}
+.fb.dn::before{content:"↓";position:absolute;left:50%;top:-38px;transform:translateX(-50%);font:700 30px var(--display);color:var(--bad)}
+.dim{position:absolute;inset:0;background:rgba(19,32,46,.55);display:flex;align-items:center;padding:0 12px}
+.modal{background:#fff;border-radius:18px;padding:16px 15px 14px;width:100%;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.modal .ic{width:32px;height:32px;border-radius:50%;background:var(--bad-soft);color:var(--bad);font:800 19px var(--display);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.modal h4{font:700 18px/1.2 var(--display);margin-bottom:6px}
+.modal p{font-size:13.5px;line-height:1.35;margin-bottom:6px;color:#2b3b4b}
+.modal .ref{font-size:11px;color:#8a99a9;margin-bottom:10px}
+.leg{display:flex;gap:12px;align-items:center;font-size:23px;line-height:1.25}
+.leg .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font:700 16px var(--display)}
+.cond{font-size:21px;line-height:1.3;padding:5px 0 5px 22px;position:relative}
+.cond::before{content:"";position:absolute;left:0;top:14px;width:10px;height:10px;border-radius:50%;background:var(--ink2)}
+.s4 .big{font-size:44px}.s4 h2{font-size:24px;margin:6px 0 10px!important;min-height:116px}.s4 .card{padding:18px 18px}.s4 .q{color:var(--accent);font-weight:600;font-size:22px;line-height:1.3}.s4 .d{color:var(--ink2);font-size:20px;margin-top:12px;line-height:1.3}
+.rule{display:flex;gap:18px}
+.rule .card{flex:1;padding:16px 22px;border-left:6px solid var(--accent)}
+/* Tarjetas y listas */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+.pill{display:inline-block;font:600 15px var(--body);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px;margin-left:10px;vertical-align:middle}
+.row{display:flex;gap:20px;align-items:center}
+.big{font:800 64px/1 var(--display);color:var(--accent)}
+/* Embudo */
+.fun{display:flex;flex-direction:column;gap:18px}
+.fr{display:grid;grid-template-columns:262px 1fr 150px;gap:14px;align-items:center;font-size:23px}
+.fr .t{height:48px;background:#e8edf3;border-radius:8px;position:relative}
+.fr .t i{position:absolute;left:0;top:0;bottom:0;background:#9db6dc;border-radius:8px;display:flex;align-items:center;padding-left:12px;font:600 22px var(--body);font-style:normal;color:var(--ink)}
+.fr .l{font-size:21px;color:var(--ink2);text-align:right}
+.fr.hot .t i{background:var(--accent);color:#fff}.fr.hot .l{color:var(--accent);font-weight:700}
+.fr.hot{transition:none}
+#exbox{border:2px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--card);margin-bottom:16px;display:flex;align-items:center;gap:18px}
+#exclock{font:800 60px/1 var(--display);font-variant-numeric:tabular-nums;min-width:150px}
+#exbox button{font:600 17px var(--body);background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+#excue{font-size:18px;color:var(--warn);font-weight:600;min-height:24px}
+.task{display:flex;gap:14px;margin-bottom:20px;font-size:25px;line-height:1.3}
+.task b.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font:700 18px var(--display)}
+.task span.v{color:var(--accent);font-weight:700}
+#notes{position:absolute;left:0;right:0;bottom:0;max-height:55%;overflow:auto;background:rgba(19,32,46,.96);color:#e8eef5;padding:20px 40px 56px;font-size:20px;line-height:1.4;z-index:40;display:none}
+#notes.on{display:block}
+#notes b{color:#9fc0f5}
+.hint{position:absolute;right:72px;top:44px;font-size:15px;color:var(--ink2);text-align:right;line-height:1.5}
+.hint kbd{font:600 13px var(--body);border:1px solid var(--line);background:var(--card);border-radius:5px;padding:1px 6px}
+
+.tl{display:grid;grid-template-columns:230px repeat(18,1fr);gap:0;align-items:center;margin-top:18px}
+.tl .m{font-size:13px;color:var(--ink2);text-align:center;padding-bottom:6px}
+.tl .n{font:600 21px var(--body);padding:12px 8px 12px 0;border-top:1px solid var(--line)}
+.tl .n small{display:block;font:400 16px var(--body);color:var(--ink2);margin-top:2px}
+.tl .c{height:100%;border-top:1px solid var(--line)}
+.tl .b{height:26px;border-radius:8px;background:var(--accent);margin:12px 2px;align-self:center}
+.tl .b.g{background:#7fa6dd}
+.msg{border-radius:16px;padding:12px 16px;font-size:21px;line-height:1.3;max-width:300px;margin-bottom:10px}
+.msg.in{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.msg.out{background:var(--accent-soft);align-self:flex-end}
+.q3{display:grid;grid-template-columns:60px 1fr 1fr;gap:18px;align-items:stretch;margin-bottom:22px}
+.q3 .nn{background:var(--ink);color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font:800 26px var(--display)}
+.q3 .a{font-size:25px;line-height:1.3}.q3 .h{font-size:23px;line-height:1.3;color:var(--ink2);border-left:4px solid var(--accent);padding-left:14px}
+.q3 .h b{color:var(--accent)}
+.gt{margin-top:22px}.gh,.gr{display:grid;grid-template-columns:360px 1fr;align-items:center}
+.ax{display:grid;grid-template-columns:repeat(18,1fr);font-size:15px;color:var(--ink2);text-align:center}
+.gr{border-top:1px solid var(--line);height:84px}.gl{font:600 24px/1.15 var(--body)}.gl small{display:block;font:400 17px var(--body);color:var(--ink2);margin-top:3px}
+.gk{position:relative;height:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/18 - 1px),#e3e9f0 calc(100%/18 - 1px),#e3e9f0 calc(100%/18))}
+.gk i{position:absolute;top:26px;height:32px;border-radius:9px;background:var(--accent)}
+</style>
+</head>
+<body>
+<div id="stage" aria-live="polite">
+<div class="bar" id="bar"></div>
+
+<section class="slide">
+ <div class="hint"><kbd>→</kbd> avanzar &nbsp; <kbd>←</kbd> volver<br><kbd>S</kbd> iniciar reloj &nbsp; <kbd>N</kbd> notas &nbsp; <kbd>T</kbd> ocultar reloj</div>
+ <div class="cols" style="align-items:center;gap:56px">
+  <div class="col" style="flex:1.5">
+   <div class="kick">Propuesta de investigación · Énfasis 1</div>
+   <h1 style="font-size:48px">Diseñar y medir la confianza al pagar</h1>
+   <p class="sub" style="margin-top:18px;font-size:27px">Accesibilidad del pago en mipymes agroalimentarias de Sabana Centro y Ubaté</p>
+   <p class="sub" style="font-size:21px;margin-top:34px">Fabio Rodríguez · Convocatoria No. 43 · Ingeniería en Multimedia · UMNG</p>
+  </div>
+  <div class="col" style="flex:1;align-items:stretch;padding-top:30px">
+   <div class="msg in">Hola, ¿tienen queso doble crema?</div>
+   <div class="msg in">Sí. Son $38.000. Transfiere a esta cuenta y envía el comprobante.</div>
+   <div class="msg out" style="font-size:24px;font-weight:600;color:var(--accent)">¿Pago a alguien que no conozco?</div>
+   <div style="font-size:13px;color:#8a99a9;margin-top:6px">Escena ilustrativa</div>
+  </div>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="kick">El problema</div>
+ <h1>Las mipymes quieren vender en línea. ¿Su pago es accesible y genera confianza?</h1>
+ <div class="cols" style="gap:22px;margin-top:44px;flex:none">
+  <div class="card" style="flex:1"><div class="big">~30 %</div><p style="margin-top:16px;font-size:26px">del PIB de Cundinamarca aporta Sabana Centro</p><p class="lbl" style="font-size:17px;margin-top:12px">Portafolio</p></div>
+  <div class="card" style="flex:1"><div class="big">99,9 %</div><p style="margin-top:16px;font-size:26px">de las empresas de Ubaté son mipymes</p><p class="lbl" style="font-size:17px;margin-top:12px">Cámara de Comercio de Bogotá</p></div>
+  <div class="card" style="flex:1"><div class="big">&gt; 50 %</div><p style="margin-top:16px;font-size:26px">de las microempresas del país, con baja adopción digital</p><p class="lbl" style="font-size:17px;margin-top:12px">Valora Analitik</p></div>
+ </div>
+ <p class="sub" style="margin-top:44px;font-size:27px">Y pagar es más difícil para 7,1 % de los colombianos, con dificultades en actividades básicas (DANE).</p>
+</section>
+
+<section class="slide">
+ <div class="kick">Qué se sabe y el hueco</div>
+ <h1>Se verifica con herramientas automáticas, y estas dejan pasar barreras</h1>
+ <div class="cols" style="gap:24px;margin-top:30px;flex:none">
+  <div class="col" style="flex:1;gap:12px"><h2 style="font-size:26px;color:var(--ink2)">Lo que se sabe</h2>
+   <div class="card" style="padding:16px 20px"><p style="font-size:24px">Lo decisivo es poder juzgar el riesgo y comprar <b>sin ayuda</b></p></div>
+   <div class="card" style="padding:16px 20px"><p style="font-size:24px">La accesibilidad se mide sobre todo con <b>herramientas automáticas</b>; las pruebas manuales hallan errores graves que estas no ven</p></div>
+   <div class="card" style="padding:16px 20px"><p style="font-size:24px">Los <b>agentes de lenguaje</b> empiezan a simular pruebas de usabilidad</p></div></div>
+  <div class="col" style="flex:1;gap:12px"><h2 style="font-size:26px;color:var(--accent)">Lo que falta</h2>
+   <div class="card" style="padding:16px 20px;border-left:6px solid var(--accent)"><p style="font-size:24px">Una <b>escala de confianza de decisión</b> en el pago, validada en español</p></div>
+   <div class="card" style="padding:16px 20px;border-left:6px solid var(--accent)"><p style="font-size:24px">Saber <b>qué barreras se escapan</b> y cómo afectan que la persona termine de comprar</p></div>
+   <div class="card" style="padding:16px 20px;border-left:6px solid var(--accent)"><p style="font-size:24px">Validar si un agente detecta <b>barreras reales</b> en pagos en español</p></div></div>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="kick">Preguntas e hipótesis</div>
+ <h2 style="font-size:31px">¿Cómo cambian la finalización de compra y la confianza de decisión cuando el pago se diseña con investigación UX y accesibilidad?</h2>
+ <div style="margin-top:34px">
+  <div class="q3"><div class="nn">1</div><div class="a card" style="padding:14px 18px">¿Qué barreras del pago <b>no detectan las auditorías automáticas</b> y afectan la compra?</div><div class="h"><b>H1</b> Las automáticas ven solo una parte; lo no detectado pesa más en usuarios con barreras</div></div>
+  <div class="q3"><div class="nn">2</div><div class="a card" style="padding:14px 18px">¿Cómo cambian <b>finalización y confianza</b> con intervenciones de accesibilidad?</div><div class="h"><b>H2</b> Aumentan ambas, más en quienes tienen más barreras</div></div>
+  <div class="q3"><div class="nn">3</div><div class="a card" style="padding:14px 18px">¿Un <b>agente de lenguaje</b> reproduce las barreras que detectan las personas?</div><div class="h"><b>H3</b> Acuerdo mayor en errores técnicos que en barreras de comprensión y confianza</div></div>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="kick">Metodología</div>
+ <h1>Cinco fases en 18 meses</h1>
+ <p class="sub" style="margin-top:6px;font-size:22px">Diseño mixto y de campo, escalonado entre tiendas</p>
+ <div class="gt"><div class="gh"><div></div><div class="ax"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div></div><div class="gr"><div class="gl">0 · Preparación<small>Protocolo y aval ético</small></div><div class="gk"><i style="left:0.00%;width:11.11%"></i></div></div><div class="gr"><div class="gl">1 · Diagnóstico<small>Catálogo de barreras por método</small></div><div class="gk"><i style="left:5.56%;width:27.78%"></i></div></div><div class="gr"><div class="gl">2 · Escala<small>Confianza de decisión validada</small></div><div class="gk"><i style="left:22.22%;width:22.22%"></i></div></div><div class="gr"><div class="gl">3 · Intervención y campo<small>Pago accesible, medido antes y después</small></div><div class="gk"><i style="left:38.89%;width:38.89%"></i></div></div><div class="gr"><div class="gl">4 · Análisis y transferencia<small>Artículos, guía y talleres</small></div><div class="gk"><i style="left:66.67%;width:33.33%"></i></div></div><div class="lbl" style="text-align:right;margin-top:4px">Meses</div></div>
+ </section>
+
+<section class="slide">
+ <div class="kick">Rigor y viabilidad</div>
+ <h1>Cómo se cuida que el estudio sea sólido</h1>
+ <div class="cols" style="gap:24px;margin-top:40px;flex:none;flex-wrap:wrap">
+  <div class="card" style="flex:1 1 44%"><h2 style="font-size:30px;color:var(--accent)">Muestra</h2><p style="font-size:26px;margin-top:10px">Se fija con un análisis de potencia antes del diagnóstico</p></div>
+  <div class="card" style="flex:1 1 44%"><h2 style="font-size:30px;color:var(--accent)">Análisis</h2><p style="font-size:26px;margin-top:10px">Modelos mixtos (usuarios dentro de tiendas), kappa, análisis factorial</p></div>
+  <div class="card" style="flex:1 1 44%"><h2 style="font-size:30px;color:var(--accent)">Ética</h2><p style="font-size:26px;margin-top:10px">Consentimiento, aval del comité y datos personales (Ley 1581 de 2012)</p></div>
+  <div class="card" style="flex:1 1 44%"><h2 style="font-size:30px;color:var(--accent)">Riesgo principal</h2><p style="font-size:26px;margin-top:10px">Conseguir tiendas y usuarios: alianzas con gremios y un piloto pequeño</p></div>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="kick">Aportes y transferencia</div>
+ <h1>Qué deja el estudio</h1>
+ <div class="cols" style="gap:26px;margin-top:24px;flex:none">
+  <div class="col" style="flex:1.25;gap:12px">
+   <div class="card" style="padding:18px 22px"><p style="font-size:24px"><b>Medición:</b> escala de confianza de decisión, validada en español</p></div>
+   <div class="card" style="padding:18px 22px"><p style="font-size:24px"><b>Evidencia:</b> estudio de campo en una región poco representada</p></div>
+   <div class="card" style="padding:18px 22px"><p style="font-size:24px"><b>Método:</b> protocolo que compara auditoría automática, agente de lenguaje y personas</p></div>
+  </div>
+  <div class="col" style="flex:1;gap:8px">
+   <h2 style="font-size:24px;color:var(--ink2)">Productos</h2>
+   <div class="cond" style="font-size:23px;padding:8px 0 8px 22px"><b>Mes 10</b> · Artículo 1: barreras y escala</div>
+   <div class="cond" style="font-size:23px;padding:8px 0 8px 22px"><b>Mes 14</b> · Artículo 2 y datos abiertos</div>
+   <div class="cond" style="font-size:23px;padding:8px 0 8px 22px"><b>Mes 17</b> · Artículo 3: estudio de campo</div>
+   <div class="cond" style="font-size:23px;padding:8px 0 8px 22px"><b>Mes 18</b> · Guía abierta y trabajos de grado</div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:28px;padding:18px 24px;border-left:6px solid var(--accent)"><p style="font-size:24px"><b>La región:</b> Sabana Centro y Ubaté son el campo; la guía y los talleres con gremios y cámaras son la transferencia.</p></div>
+</section>
+
+<section class="slide">
+ <div class="cols" style="align-items:center;gap:50px">
+  <div class="col" style="flex:1.6">
+   <div class="kick">Por qué esta pregunta, por qué yo</div>
+   <h1 style="font-size:50px">La confianza al pagar se diseña, y se puede medir.</h1>
+   <div style="margin-top:30px;display:flex;flex-direction:column;gap:10px">
+    <div class="cond" style="font-size:23px;padding:8px 0 8px 22px">Diseño de Bre-B en la app móvil de los 5 bancos del Grupo Aval (2025), con el flujo de transferencias por WhatsApp</div>
+    <div class="cond" style="font-size:23px;padding:8px 0 8px 22px">Rediseño del pago de una tienda en Shopify: conversión +90&nbsp;%, ingresos +161&nbsp;%</div>
+<div class="cond" style="font-size:23px;padding:8px 0 8px 22px">Jelpit (Seguros Bolívar): hasta 600.000 transacciones mensuales, INS de −30&nbsp;% a 69&nbsp;%, clics fallidos −15&nbsp;%</div>
+    <div class="cond" style="font-size:23px;padding:8px 0 8px 22px">5 años como Product designer y diseñador UX; más de 10 como docente e investigador; Director de Investigaciones, líder de grupo y coordinador de semilleros</div>
+   </div>
+  </div>
+  <div class="col" style="align-items:center;gap:10px"><div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;line-height:0"><svg width="190" height="190" width="31mm" height="31mm" version="1.1" viewBox="0 0 31 31" xmlns="http://www.w3.org/2000/svg"><path d="M1,1H2V2H1zM2,1H3V2H2zM3,1H4V2H3zM4,1H5V2H4zM5,1H6V2H5zM6,1H7V2H6zM7,1H8V2H7zM11,1H12V2H11zM12,1H13V2H12zM13,1H14V2H13zM14,1H15V2H14zM15,1H16V2H15zM17,1H18V2H17zM18,1H19V2H18zM19,1H20V2H19zM20,1H21V2H20zM23,1H24V2H23zM24,1H25V2H24zM25,1H26V2H25zM26,1H27V2H26zM27,1H28V2H27zM28,1H29V2H28zM29,1H30V2H29zM1,2H2V3H1zM7,2H8V3H7zM9,2H10V3H9zM10,2H11V3H10zM11,2H12V3H11zM12,2H13V3H12zM15,2H16V3H15zM16,2H17V3H16zM17,2H18V3H17zM18,2H19V3H18zM20,2H21V3H20zM21,2H22V3H21zM23,2H24V3H23zM29,2H30V3H29zM1,3H2V4H1zM3,3H4V4H3zM4,3H5V4H4zM5,3H6V4H5zM7,3H8V4H7zM10,3H11V4H10zM11,3H12V4H11zM12,3H13V4H12zM13,3H14V4H13zM14,3H15V4H14zM15,3H16V4H15zM16,3H17V4H16zM20,3H21V4H20zM23,3H24V4H23zM25,3H26V4H25zM26,3H27V4H26zM27,3H28V4H27zM29,3H30V4H29zM1,4H2V5H1zM3,4H4V5H3zM4,4H5V5H4zM5,4H6V5H5zM7,4H8V5H7zM10,4H11V5H10zM11,4H12V5H11zM12,4H13V5H12zM14,4H15V5H14zM15,4H16V5H15zM19,4H20V5H19zM20,4H21V5H20zM23,4H24V5H23zM25,4H26V5H25zM26,4H27V5H26zM27,4H28V5H27zM29,4H30V5H29zM1,5H2V6H1zM3,5H4V6H3zM4,5H5V6H4zM5,5H6V6H5zM7,5H8V6H7zM9,5H10V6H9zM10,5H11V6H10zM11,5H12V6H11zM13,5H14V6H13zM15,5H16V6H15zM16,5H17V6H16zM17,5H18V6H17zM20,5H21V6H20zM23,5H24V6H23zM25,5H26V6H25zM26,5H27V6H26zM27,5H28V6H27zM29,5H30V6H29zM1,6H2V7H1zM7,6H8V7H7zM10,6H11V7H10zM12,6H13V7H12zM13,6H14V7H13zM14,6H15V7H14zM16,6H17V7H16zM17,6H18V7H17zM18,6H19V7H18zM19,6H20V7H19zM20,6H21V7H20zM23,6H24V7H23zM29,6H30V7H29zM1,7H2V8H1zM2,7H3V8H2zM3,7H4V8H3zM4,7H5V8H4zM5,7H6V8H5zM6,7H7V8H6zM7,7H8V8H7zM9,7H10V8H9zM11,7H12V8H11zM13,7H14V8H13zM15,7H16V8H15zM17,7H18V8H17zM19,7H20V8H19zM21,7H22V8H21zM23,7H24V8H23zM24,7H25V8H24zM25,7H26V8H25zM26,7H27V8H26zM27,7H28V8H27zM28,7H29V8H28zM29,7H30V8H29zM11,8H12V9H11zM12,8H13V9H12zM14,8H15V9H14zM15,8H16V9H15zM17,8H18V9H17zM18,8H19V9H18zM21,8H22V9H21zM1,9H2V10H1zM3,9H4V10H3zM5,9H6V10H5zM7,9H8V10H7zM10,9H11V10H10zM13,9H14V10H13zM15,9H16V10H15zM17,9H18V10H17zM18,9H19V10H18zM20,9H21V10H20zM21,9H22V10H21zM25,9H26V10H25zM28,9H29V10H28zM1,10H2V11H1zM5,10H6V11H5zM6,10H7V11H6zM8,10H9V11H8zM9,10H10V11H9zM11,10H12V11H11zM12,10H13V11H12zM15,10H16V11H15zM17,10H18V11H17zM22,10H23V11H22zM23,10H24V11H23zM26,10H27V11H26zM29,10H30V11H29zM2,11H3V12H2zM3,11H4V12H3zM4,11H5V12H4zM6,11H7V12H6zM7,11H8V12H7zM9,11H10V12H9zM14,11H15V12H14zM17,11H18V12H17zM19,11H20V12H19zM21,11H22V12H21zM22,11H23V12H22zM23,11H24V12H23zM24,11H25V12H24zM27,11H28V12H27zM28,11H29V12H28zM29,11H30V12H29zM1,12H2V13H1zM3,12H4V13H3zM4,12H5V13H4zM5,12H6V13H5zM11,12H12V13H11zM13,12H14V13H13zM17,12H18V13H17zM18,12H19V13H18zM20,12H21V13H20zM21,12H22V13H21zM22,12H23V13H22zM25,12H26V13H25zM28,12H29V13H28zM5,13H6V14H5zM6,13H7V14H6zM7,13H8V14H7zM8,13H9V14H8zM9,13H10V14H9zM10,13H11V14H10zM11,13H12V14H11zM12,13H13V14H12zM13,13H14V14H13zM16,13H17V14H16zM17,13H18V14H17zM18,13H19V14H18zM21,13H22V14H21zM22,13H23V14H22zM23,13H24V14H23zM26,13H27V14H26zM28,13H29V14H28zM29,13H30V14H29zM1,14H2V15H1zM2,14H3V15H2zM3,14H4V15H3zM6,14H7V15H6zM9,14H10V15H9zM12,14H13V15H12zM14,14H15V15H14zM17,14H18V15H17zM18,14H19V15H18zM19,14H20V15H19zM21,14H22V15H21zM23,14H24V15H23zM26,14H27V15H26zM29,14H30V15H29zM1,15H2V16H1zM5,15H6V16H5zM7,15H8V16H7zM11,15H12V16H11zM15,15H16V16H15zM21,15H22V16H21zM23,15H24V16H23zM26,15H27V16H26zM28,15H29V16H28zM29,15H30V16H29zM1,16H2V17H1zM6,16H7V17H6zM8,16H9V17H8zM9,16H10V17H9zM10,16H11V17H10zM14,16H15V17H14zM15,16H16V17H15zM16,16H17V17H16zM17,16H18V17H17zM18,16H19V17H18zM19,16H20V17H19zM22,16H23V17H22zM23,16H24V17H23zM24,16H25V17H24zM26,16H27V17H26zM28,16H29V17H28zM2,17H3V18H2zM5,17H6V18H5zM6,17H7V18H6zM7,17H8V18H7zM9,17H10V18H9zM10,17H11V18H10zM12,17H13V18H12zM15,17H16V18H15zM16,17H17V18H16zM17,17H18V18H17zM18,17H19V18H18zM20,17H21V18H20zM22,17H23V18H22zM23,17H24V18H23zM24,17H25V18H24zM26,17H27V18H26zM28,17H29V18H28zM29,17H30V18H29zM8,18H9V19H8zM9,18H10V19H9zM11,18H12V19H11zM13,18H14V19H13zM15,18H16V19H15zM17,18H18V19H17zM18,18H19V19H18zM21,18H22V19H21zM22,18H23V19H22zM23,18H24V19H23zM26,18H27V19H26zM27,18H28V19H27zM29,18H30V19H29zM1,19H2V20H1zM3,19H4V20H3zM6,19H7V20H6zM7,19H8V20H7zM8,19H9V20H8zM12,19H13V20H12zM14,19H15V20H14zM18,19H19V20H18zM19,19H20V20H19zM28,19H29V20H28zM29,19H30V20H29zM2,20H3V21H2zM3,20H4V21H3zM4,20H5V21H4zM6,20H7V21H6zM9,20H10V21H9zM10,20H11V21H10zM11,20H12V21H11zM12,20H13V21H12zM13,20H14V21H13zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM20,20H21V21H20zM21,20H22V21H21zM25,20H26V21H25zM26,20H27V21H26zM28,20H29V21H28zM1,21H2V22H1zM3,21H4V22H3zM5,21H6V22H5zM7,21H8V22H7zM9,21H10V22H9zM10,21H11V22H10zM11,21H12V22H11zM12,21H13V22H12zM13,21H14V22H13zM18,21H19V22H18zM19,21H20V22H19zM21,21H22V22H21zM22,21H23V22H22zM23,21H24V22H23zM24,21H25V22H24zM25,21H26V22H25zM9,22H10V23H9zM10,22H11V23H10zM12,22H13V23H12zM14,22H15V23H14zM17,22H18V23H17zM20,22H21V23H20zM21,22H22V23H21zM25,22H26V23H25zM27,22H28V23H27zM28,22H29V23H28zM29,22H30V23H29zM1,23H2V24H1zM2,23H3V24H2zM3,23H4V24H3zM4,23H5V24H4zM5,23H6V24H5zM6,23H7V24H6zM7,23H8V24H7zM10,23H11V24H10zM12,23H13V24H12zM15,23H16V24H15zM18,23H19V24H18zM20,23H21V24H20zM21,23H22V24H21zM23,23H24V24H23zM25,23H26V24H25zM26,23H27V24H26zM28,23H29V24H28zM29,23H30V24H29zM1,24H2V25H1zM7,24H8V25H7zM10,24H11V25H10zM11,24H12V25H11zM13,24H14V25H13zM14,24H15V25H14zM15,24H16V25H15zM17,24H18V25H17zM18,24H19V25H18zM21,24H22V25H21zM25,24H26V25H25zM26,24H27V25H26zM28,24H29V25H28zM1,25H2V26H1zM3,25H4V26H3zM4,25H5V26H4zM5,25H6V26H5zM7,25H8V26H7zM9,25H10V26H9zM10,25H11V26H10zM15,25H16V26H15zM16,25H17V26H16zM17,25H18V26H17zM18,25H19V26H18zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM24,25H25V26H24zM25,25H26V26H25zM28,25H29V26H28zM29,25H30V26H29zM1,26H2V27H1zM3,26H4V27H3zM4,26H5V27H4zM5,26H6V27H5zM7,26H8V27H7zM10,26H11V27H10zM11,26H12V27H11zM12,26H13V27H12zM15,26H16V27H15zM24,26H25V27H24zM25,26H26V27H25zM27,26H28V27H27zM28,26H29V27H28zM29,26H30V27H29zM1,27H2V28H1zM3,27H4V28H3zM4,27H5V28H4zM5,27H6V28H5zM7,27H8V28H7zM9,27H10V28H9zM10,27H11V28H10zM15,27H16V28H15zM19,27H20V28H19zM20,27H21V28H20zM21,27H22V28H21zM24,27H25V28H24zM25,27H26V28H25zM26,27H27V28H26zM29,27H30V28H29zM1,28H2V29H1zM7,28H8V29H7zM12,28H13V29H12zM13,28H14V29H13zM14,28H15V29H14zM15,28H16V29H15zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM21,28H22V29H21zM24,28H25V29H24zM25,28H26V29H25zM28,28H29V29H28zM1,29H2V30H1zM2,29H3V30H2zM3,29H4V30H3zM4,29H5V30H4zM5,29H6V30H5zM6,29H7V30H6zM7,29H8V30H7zM9,29H10V30H9zM12,29H13V30H12zM16,29H17V30H16zM17,29H18V30H17zM18,29H19V30H18zM20,29H21V30H20zM21,29H22V30H21zM22,29H23V30H22zM24,29H25V30H24zM25,29H26V30H25zM28,29H29V30H28zM29,29H30V30H29z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg></div><div class="lbl" style="font-size:15px">fnrodriguezd.github.io/umng</div></div>
+ </div>
+</section>
+
+<div class="foot"><span><a href="../" style="color:inherit;text-decoration:none">‹ Volver a la propuesta</a> &nbsp;·&nbsp; Propuesta de investigación · Fabio Rodríguez</span><span class="r"><button id="clk" title="Clic o S: iniciar o detener el reloj">Reloj detenido · S para iniciar</button><span id="pg">1 / 8</span></span></div>
+<button class="nav" id="prev" aria-label="Anterior">‹</button><button class="nav" id="next" aria-label="Siguiente">›</button>
+<div id="notes"></div>
+</div>
+<script>
+(function(){
+var T=[[0, 40], [40, 90], [130, 100], [230, 110], [340, 150], [490, 60], [550, 90], [640, 80]];
+var NOTES=["<b>0:00 a 0:40.</b> «Buenos días. Un queso de Ubaté les gusta en una publicación. Preguntan por WhatsApp, les dan un número de cuenta. Tienen que decidir si pagan a alguien que no conocen. Mi propuesta estudia cómo se diseña ese momento y cómo se mide la confianza con que se decide.» Pasa a: ¿por qué importa en la región?", "<b>0:40 a 2:10.</b> La región descansa en mipymes; en Ubaté casi todas lo son. Tienen incentivos para vender en línea, pero la adopción digital es baja y pagar es más difícil para quienes tienen dificultades en actividades cotidianas (DANE, 7,1 %). Lo que no sabemos es si su pago es accesible y cómo cambia la confianza. Son datos de contexto; la fase 1 levanta datos propios, incluida la venta por WhatsApp. Pasa a: ¿qué dice la investigación?", "<b>2:10 a 3:50.</b> Lo decisivo es poder juzgar producto y riesgo sin ayuda. La accesibilidad se verifica sobre todo con herramientas automáticas, y las pruebas manuales hallan errores graves que no reportan. No existe una escala de confianza de decisión para el pago en español. Decir «en lo que encontré», no «no hay nada». Pasa a: tres preguntas.", "<b>3:50 a 5:40.</b> Pregunta central y tres preguntas, cada una con una hipótesis que los datos pueden refutar: qué barreras no ven las auditorías automáticas; el efecto de la intervención en finalización y confianza, y si cambia según el usuario; si un agente de lenguaje reproduce lo que detectan las personas. Pasa a: ¿cómo se responde en 18 meses?", "<b>5:40 a 8:10.</b> Cinco fases. Diagnóstico: comparo auditoría automática, evaluación manual, agente de lenguaje y pruebas con personas, y entrevisto a dueños. Con eso construyo y valido la escala. Luego diseño con las mipymes un pago accesible, en tienda en línea y en el flujo conversacional de WhatsApp, e implemento escalonado entre tiendas: unas empiezan antes y sirven de comparación. Mido antes y después. Es cuasiexperimental, se reporta con sus límites. Pasa a: rigor y viabilidad.", "<b>8:10 a 9:10.</b> Si va atrasado, una frase: «Muestra, análisis y ética están en el documento; el mayor riesgo es conseguir tiendas y lo mitigo con alianzas y un piloto». Ley 1581: por verificar con el comité. Pasa a: ¿qué deja el estudio?", "<b>9:10 a 10:40.</b> Tres aportes a la disciplina: escala validada, evidencia de campo en una región poco representada, protocolo que compara tres formas de evaluar. La guía es resultado adicional, no el aporte principal. Tres artículos (meses 10, 14, 17), datos abiertos y trabajos de grado. Sin nombrar aliados ni revistas hasta confirmarlos: «cámaras de comercio y gremios». Pasa a: por qué esta pregunta.", "<b>10:40 a 12:00.</b> «Esta pregunta sale de mi trabajo. He diseñado pagos en bancos y en tiendas pequeñas, incluido un flujo de transferencias por WhatsApp. Lo que he visto es que la gente no abandona por el botón, sino por la duda. Quiero volver esa intuición evidencia para las mipymes de esta región. La confianza al pagar se diseña, y se puede medir. Gracias.» Después: preguntas del jurado, hasta 15:00."];
+var slides=[].slice.call(document.querySelectorAll('.slide')),N=slides.length,i=0,t0=null,clkOn=true;
+var stage=document.getElementById('stage'),clk=document.getElementById('clk');
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+function render(){
+  slides.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  document.getElementById('pg').textContent=(i+1)+' / '+N;
+  document.getElementById('bar').style.width=((i+1)/N*100)+'%';
+  document.getElementById('notes').innerHTML=NOTES[i];
+  try{history.replaceState(null,'','#slide'+(i+1))}catch(e){}
+}
+function next(){if(i<N-1){if(i===0&&!t0)startClock(40);i++;render()}}
+function prev(){if(i>0){i--;render()}}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function startClock(off){t0=Date.now()-(off||0)*1000}
+function tick(){
+  if(!t0){clk.textContent='Reloj detenido · S para iniciar';clk.className='';return}
+  var el=(Date.now()-t0)/1000,end=T[i][0]+T[i][1],rem=end-el;
+  clk.textContent=fmt(el)+' de 12:00 · '+(rem>=0?'restan '+fmt(rem)+' en este slide':'+'+fmt(-rem)+' de más');
+  clk.className=rem>=0?'ok':(rem>-60?'warn':'late');
+}
+setInterval(tick,400);
+clk.addEventListener('click',function(e){e.stopPropagation();t0?(t0=null):startClock(T[i][0]);tick()});
+addEventListener('keydown',function(e){var k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
+  else if(k==='Home'){i=0;render()}else if(k==='End'){i=N-1;render()}
+  else if(k==='s'||k==='S'){t0?(t0=null):startClock(T[i][0]);tick()}
+  else if(k==='n'||k==='N'){document.getElementById('notes').classList.toggle('on')}
+  else if(k==='t'||k==='T'){clkOn=!clkOn;clk.style.visibility=clkOn?'visible':'hidden'}
+});
+document.getElementById('next').addEventListener('click',next);
+document.getElementById('prev').addEventListener('click',prev);
+stage.addEventListener('click',function(e){if(e.target.closest('button,a,#notes'))return;var r=stage.getBoundingClientRect();(e.clientX-r.left)>r.width*0.35?next():prev()});
+var h=(location.hash||'').match(/^#slide(\d+)$/);if(h){i=Math.min(N,Math.max(1,+h[1]))-1}
+render();
+})();
+</script>
+</body>
+</html>
